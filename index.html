@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f4e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tra cứu xe">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tra cứu xe</title>
+<style>
+  :root {
+    --bg: #eef1f5; --card: #ffffff; --text: #1d2733; --muted: #66727f; --line: #dde3ea;
+    --brand: #1f4e78; --brand-2: #ddebf7; --ok: #1e7b34; --ok-bg: #e3f4e7; --bad: #b42318; --bad-bg: #fde8e6;
+    --warn: #8a5a00; --warn-bg: #fff3d1; --na: #7a8591; --na-bg: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11161c; --card: #1a222b; --text: #e6ebf0; --muted: #9aa6b2; --line: #2c3742;
+      --brand: #7fb2e0; --brand-2: #213345; --ok: #6fd18a; --ok-bg: #173323; --bad: #ff8f84; --bad-bg: #3a1c1a;
+      --warn: #f2c25b; --warn-bg: #3a2f14; --na: #8a96a2; --na-bg: #222b34; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 40px; }
+  header .wrap { padding-bottom: 0; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(env(safe-area-inset-top) + 10px) 0 8px; }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .bar h1 { font-size: 18px; margin: 0; flex: 1; color: var(--brand); }
+  .iconbtn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 7px 10px; font-size: 14px; }
+  .search { display: flex; gap: 8px; margin-top: 10px; }
+  .search input { flex: 1; min-width: 0; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .search button, .primary { font-size: 16px; padding: 12px 16px; border-radius: 12px; border: 0; background: var(--brand); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .search button, .primary { color: #0d1620; } }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; overflow: hidden; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+  .item:first-child { border-top: 0; }
+  .item .n { font-weight: 600; }
+  .item .p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .plate { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .5px; }
+  .tag { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: var(--na-bg); color: var(--na); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); } .tag.bad { background: var(--bad-bg); color: var(--bad); } .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .hint { color: var(--muted); text-align: center; padding: 24px 10px; font-size: 15px; }
+  .hero { padding: 16px; }
+  .hero h2 { margin: 0 0 4px; font-size: 21px; }
+  .hero .sub { color: var(--muted); font-size: 14px; }
+  .tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+  .kpi { background: var(--card); padding: 10px 14px; }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 17px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  details { border-top: 1px solid var(--line); }
+  details:first-of-type { border-top: 0; }
+  summary { list-style: none; padding: 13px 14px; font-weight: 600; color: var(--brand); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "›"; font-size: 22px; line-height: 1; transform: rotate(90deg); transition: transform .15s; color: var(--muted); }
+  details[open] > summary::after { transform: rotate(-90deg); }
+  summary .c { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: auto; margin-right: 8px; }
+  .sec { padding: 0 14px 12px; }
+  .grp { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin: 10px 0 2px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--muted); flex: 0 0 44%; }
+  .row .v { text-align: right; word-break: break-word; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+  .neg { color: var(--bad); }
+  .sub-card { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; margin-top: 10px; }
+  .tx { padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+  .tx:last-child { border-bottom: 0; }
+  .tx .top { display: flex; justify-content: space-between; gap: 8px; }
+  .tx .d { color: var(--muted); font-size: 13px; }
+  .tx .amt { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .amt.in { color: var(--ok); } .amt.out { color: var(--bad); }
+  .tot { display: flex; justify-content: space-between; font-weight: 700; padding: 9px 0 2px; font-size: 14px; }
+  .ckl { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .ckl:last-child { border-bottom: 0; }
+  #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  #login .box { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 18px; }
+  #login h1 { margin: 0 0 4px; font-size: 22px; color: var(--brand); }
+  #login p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  #login input[type=password] { width: 100%; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  #login label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 12px 0 16px; }
+  #login .primary { width: 100%; }
+  .err { color: var(--bad); font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .hidden { display: none !important; }
+  .back { margin-top: 12px; border: 0; background: none; color: var(--brand); font-size: 15px; padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <h1>Tra cứu xe</h1>
+    <p>Nhập mật khẩu để mở dữ liệu.</p>
+    <form id="loginForm" autocomplete="on">
+      <input type="text" name="username" value="tra-cuu-xe" autocomplete="username" class="hidden" readonly>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" required>
+      <label><input id="remember" type="checkbox"> Ghi nhớ trên điện thoại này</label>
+      <button class="primary" id="loginBtn" type="submit">Mở</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="wrap">
+      <div class="bar">
+        <h1>Tra cứu xe</h1>
+        <button class="iconbtn" id="reloadBtn" type="button">Tải lại</button>
+        <button class="iconbtn" id="logoutBtn" type="button">Khoá</button>
+      </div>
+      <form class="search" id="searchForm">
+        <input id="q" type="search" placeholder="Gõ tên xe hoặc biển số" autocomplete="off" enterkeyhint="search">
+        <button type="submit">Tra</button>
+      </form>
+      <div class="meta" id="meta"></div>
+    </div>
+  </header>
+  <main class="wrap" id="main"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var STORE = 'tracuuxe_pw';
+  var DATA = null, CARS = [], pwMem = null;
+
+  // ---------- tiện ích ----------
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function norm(s) {
+    return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function plateKey(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function isPlate(s) { var k = plateKey(s); return k.length >= 6 && k.length <= 10 && /^\d{2}[A-Z]/.test(k) && /\d{3,}$/.test(k); }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function empty(v) { return v === null || v === undefined || v === ''; }
+  function store(get, val) { try { if (get) return localStorage.getItem(STORE); if (val === null) localStorage.removeItem(STORE); else localStorage.setItem(STORE, val); } catch (e) { return null; } }
+
+  var NF = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
+  function serialToDate(n) { var d = new Date(Math.round((n - 25569) * 86400000)); return d; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(v, header) {
+    if (empty(v)) return '';
+    if (typeof v === 'boolean') return v ? 'Có' : 'Không';
+    if (typeof v !== 'number') return String(v);
+    var h = norm(header);
+    if (v > 20000 && v < 80000 && /^(ngay|thang)/.test(h)) {
+      var d = serialToDate(v);
+      if (/^thang/.test(h)) return pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+      return pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+    }
+    if (/chiet khau|%|ty le/.test(h) && Math.abs(v) <= 1) return Math.round(v * 1000) / 10 + '%';
+    if (Math.abs(v) >= 1000) return NF.format(Math.round(v));
+    if (Math.round(v) === v) return String(v);
+    return String(Math.round(v * 100) / 100);
+  }
+  function money(v) { return typeof v === 'number' ? NF.format(Math.round(v)) : (empty(v) ? '—' : String(v)); }
+
+  // ---------- giải mã ----------
+  async function decrypt(env, pw) {
+    var enc = new TextEncoder();
+    var base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64(env.salt), iterations: env.iter, hash: 'SHA-256' }, base, 512));
+    var iv = b64(env.iv), ct = b64(env.ct), mac = b64(env.mac);
+    var ivct = new Uint8Array(iv.length + ct.length); ivct.set(iv, 0); ivct.set(ct, iv.length);
+    var mk = await crypto.subtle.importKey('raw', bits.slice(32, 64), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    var ok = await crypto.subtle.verify('HMAC', mk, mac, ivct);
+    if (!ok) { var e = new Error('Sai mật khẩu'); e.badPw = true; throw e; }
+    var ak = await crypto.subtle.importKey('raw', bits.slice(0, 32), { name: 'AES-CBC' }, false, ['decrypt']);
+    var plain = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: iv }, ak, ct);
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function fetchEnv() {
+    var r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Chưa có dữ liệu (lỗi ' + r.status + '). Hãy bấm nút cập nhật trên máy tính.');
+    return r.json();
+  }
+
+  // ---------- dựng dữ liệu theo xe ----------
+  // Cấu hình từng bảng: dòng nhóm, dòng tiêu đề, dòng bắt đầu dữ liệu (đếm từ 1), số cột tối đa
+  var TABLES = {
+    xe:   { title: 'Theo dõi xe', grp: 1, head: 2, start: 4 },
+    ck:   { title: 'Checklist hồ sơ', grp: 2, head: 3, start: 4 },
+    sq:   { title: 'Sổ quỹ', head: 9, start: 10, maxCol: 8 },
+    vetc: { title: 'VETC', head: 1, start: 3 },
+    bh:   { title: 'Bảo hiểm', head: 1, start: 3 },
+    hsm:  { title: 'Hồ sơ thuế – mua vào', grp: 1, head: 2, start: 4 },
+    hsb:  { title: 'Hồ sơ thuế – bán ra', grp: 1, head: 2, start: 4 }
+  };
+
+  function parseTable(key, rows) {
+    var cfg = TABLES[key]; rows = rows || [];
+    var head = (rows[cfg.head - 1] || []).slice();
+    var ncol = Math.max(head.length, 0);
+    if (cfg.maxCol) ncol = Math.min(ncol, cfg.maxCol);
+    head = head.slice(0, ncol);
+    var grpRow = cfg.grp ? (rows[cfg.grp - 1] || []) : [];
+    var groups = [], g = '';
+    for (var c = 0; c < ncol; c++) {
+      // Checklist hồ sơ: 3 cột đầu có tên ở dòng nhóm, dòng tiêu đề chỉ ghi "Công thức"/"Nhập"
+      if (/^(cong thuc|nhap|nhap tay)$/.test(norm(head[c])) && !empty(grpRow[c])) { head[c] = grpRow[c]; groups.push(''); g = ''; continue; }
+      if (!empty(grpRow[c])) g = String(grpRow[c]).trim(); groups.push(g);
+    }
+    var plateCols = [], nameCol = -1;
+    head.forEach(function (h, i) {
+      var n = norm(h);
+      if (n === 'bien so xe' || n === 'bks' || n === 'bien cu' || n === 'bien so') plateCols.push(i);
+      if (nameCol < 0 && n === 'ten xe') nameCol = i;
+    });
+    var data = [];
+    for (var r = cfg.start - 1; r < rows.length; r++) {
+      var row = (rows[r] || []).slice(0, ncol);
+      var plates = [];
+      plateCols.forEach(function (i) { var k = plateKey(row[i]); if (k.length >= 5 && plates.indexOf(k) < 0) plates.push(k); });
+      if (!plates.length && (nameCol < 0 || empty(row[nameCol]))) continue;
+      data.push({ row: row, plates: plates, name: nameCol >= 0 && !empty(row[nameCol]) ? String(row[nameCol]).trim() : '' });
+    }
+    return { key: key, title: cfg.title, head: head, groups: groups, data: data, plateCols: plateCols, nameCol: nameCol };
+  }
+
+  function build(raw) {
+    var T = {};
+    Object.keys(TABLES).forEach(function (k) { T[k] = parseTable(k, raw.sheets[k]); });
+    var cars = [], byPlate = {};
+    function add(rec, tkey) {
+      var car = null;
+      for (var i = 0; i < rec.plates.length && !car; i++) car = byPlate[rec.plates[i]];
+      if (!car) {
+        if (!rec.plates.length) return;
+        car = { name: '', plates: [], main: rec.plates[0], recs: {} };
+        cars.push(car);
+      }
+      rec.plates.forEach(function (p) { if (!byPlate[p]) { byPlate[p] = car; car.plates.push(p); } });
+      if (!car.name && rec.name) car.name = rec.name;
+      (car.recs[tkey] = car.recs[tkey] || []).push(rec);
+    }
+    // Theo dõi xe là danh sách gốc; sau đó gắn các bảng khác
+    ['xe', 'ck', 'vetc', 'bh', 'hsm', 'hsb'].forEach(function (k) { T[k].data.forEach(function (rec) { add(rec, k); }); });
+    // Sổ quỹ: theo cột Biển số xe, hoặc biển số nằm trong Diễn giải
+    var sq = T.sq, dgCol = -1;
+    sq.head.forEach(function (h, i) { if (norm(h) === 'dien giai') dgCol = i; });
+    sq.data.forEach(function (rec) {
+      var hit = {};
+      rec.plates.forEach(function (p) { if (byPlate[p]) hit[cars.indexOf(byPlate[p])] = byPlate[p]; });
+      if (dgCol >= 0 && !empty(rec.row[dgCol])) {
+        var dg = plateKey(rec.row[dgCol]);
+        Object.keys(byPlate).forEach(function (p) { if (p.length >= 7 && dg.indexOf(p) >= 0) hit[cars.indexOf(byPlate[p])] = byPlate[p]; });
+      }
+      Object.keys(hit).forEach(function (i) { var c = hit[i]; (c.recs.sq = c.recs.sq || []).push(rec); });
+    });
+    cars.forEach(function (c) {
+      var x = c.recs.xe && c.recs.xe[0];
+      if (x) { c.main = plateKey(x.row[T.xe.plateCols[0]]) || c.main; if (x.name) c.name = x.name; }
+      c.nameN = norm(c.name);
+    });
+    return { T: T, cars: cars };
+  }
+
+  // ---------- tìm kiếm ----------
+  function search(q) {
+    var n = norm(q), pk = plateKey(q);
+    if (!n) return [];
+    var words = n.split(' ');
+    return CARS.filter(function (c) {
+      if (pk.length >= 3 && c.plates.some(function (p) { return p.indexOf(pk) >= 0; })) return true;
+      return words.every(function (w) { return c.nameN.indexOf(w) >= 0; });
+    });
+  }
+
+  function val(car, tkey, header) {
+    var t = DATA.T[tkey], recs = car.recs[tkey];
+    if (!recs) return null;
+    var hn = norm(header), idx = -1;
+    for (var i = t.head.length - 1; i >= 0; i--) if (norm(t.head[i]) === hn) { idx = i; break; } // lấy cột cuối nếu trùng tên
+    return idx < 0 ? null : recs[0].row[idx];
+  }
+  function statusTag(s) {
+    if (empty(s)) return '';
+    var n = norm(s), cls = '';
+    if (/hoan thanh|da rut|^du$|da co|da ban/.test(n)) cls = 'ok';
+    else if (/thieu|chua|loi/.test(n)) cls = 'bad';
+    else if (/dang/.test(n)) cls = 'warn';
+    return '<span class="tag ' + cls + '">' + esc(s) + '</span>';
+  }
+
+  function renderList(list, q) {
+    var m = $('main');
+    if (!q) { m.innerHTML = '<div class="hint">Gõ tên xe (ví dụ: <b>CRV</b>, <b>Camry</b>) hoặc biển số để tra cứu.<br>Có ' + CARS.length + ' xe trong dữ liệu.</div>'; return; }
+    if (!list.length) { m.innerHTML = '<div class="hint">Không tìm thấy xe nào khớp “' + esc(q) + '”.</div>'; return; }
+    var h = '<div class="meta" style="margin-top:12px">' + (list.length > 1 ? list.length + ' xe khớp – chọn biển số:' : '1 xe khớp:') + '</div><div class="card">';
+    list.forEach(function (c) {
+      var i = CARS.indexOf(c);
+      var st = val(c, 'xe', 'Trạng thái kho xe');
+      var other = c.plates.filter(function (p) { return p !== c.main; });
+      h += '<div class="item" data-i="' + i + '"><div><div class="n">' + esc(c.name || '(chưa có tên)') + '</div><div class="p"><span class="plate">' + esc(c.main) + '</span>' +
+        (other.length ? ' · biển khác: ' + esc(other.join(', ')) : '') + '</div></div>' + (st ? statusTag(st) : (c.recs.xe ? '' : '<span class="tag">Ngoài sổ theo dõi</span>')) + '</div>';
+    });
+    m.innerHTML = h + '</div>';
+  }
+
+  function rowsHtml(t, row, skipGroups) {
+    var h = '', lastG = null, body = '';
+    function flush() { if (body) h += (lastG ? '<div class="grp">' + esc(lastG) + '</div>' : '') + body; body = ''; }
+    for (var i = 0; i < t.head.length; i++) {
+      var hd = t.head[i]; if (empty(hd)) continue;
+      if (/^stt$/.test(norm(hd))) continue;
+      var g = t.groups[i] || '';
+      if (g !== lastG) { flush(); lastG = g; }
+      var v = row[i]; if (empty(v)) continue;
+      if (typeof v === 'number' && v === 0 && !/^(stt)$/.test(norm(hd))) continue;
+      var neg = typeof v === 'number' && v < 0;
+      body += '<div class="row"><div class="k">' + esc(hd) + '</div><div class="v' + (neg ? ' neg' : '') + '">' + esc(fmt(v, hd)) + '</div></div>';
+    }
+    flush();
+    return h || '<div class="hint" style="padding:8px">Không có số liệu.</div>';
+  }
+
+  function checklistHtml(t, row) {
+    var h = '', lastG = null, cnt = { co: 0, thieu: 0 };
+    for (var i = 0; i < t.head.length; i++) {
+      var hd = t.head[i]; if (empty(hd)) continue;
+      var n = norm(hd);
+      if (n === 'stt' || n === 'bien so xe' || n === 'ten xe') continue;
+      var g = t.groups[i] || '';
+      if (g !== lastG) { h += '<div class="grp">' + esc(g) + '</div>'; lastG = g; }
+      var v = row[i];
+      if (/ghi chu/.test(n) || /ghi chu/.test(norm(g))) {
+        if (!empty(v)) h += '<div class="row"><div class="k">' + esc(hd) + '</div><div class="v">' + esc(fmt(v, hd)) + '</div></div>';
+        continue;
+      }
+      var vn = norm(v), cls = 'na';
+      if (/da co|^du$|^co$|^x$|ok/.test(vn)) { cls = 'ok'; cnt.co++; }
+      else if (/thieu|chua/.test(vn)) { cls = 'bad'; cnt.thieu++; }
+      else if (empty(v)) { cls = 'warn'; }
+      h += '<div class="ckl"><span>' + esc(hd) + '</span><span class="tag ' + (cls === 'na' ? '' : cls) + '">' + esc(empty(v) ? 'Trống' : fmt(v, hd)) + '</span></div>';
+    }
+    return h;
+  }
+
+  function soQuyHtml(car) {
+    var t = DATA.T.sq, recs = car.recs.sq || [];
+    var ci = {}; t.head.forEach(function (h, i) { ci[norm(h)] = i; });
+    var thu = 0, chi = 0, h = '';
+    recs.forEach(function (rec) {
+      var r = rec.row, vt = r[ci['thu']], vc = r[ci['chi']];
+      if (typeof vt === 'number') thu += vt; if (typeof vc === 'number') chi += vc;
+      var amt = typeof vt === 'number' && vt ? '<span class="amt in">+' + money(vt) + '</span>' : (typeof vc === 'number' && vc ? '<span class="amt out">−' + money(vc) + '</span>' : '');
+      h += '<div class="tx"><div class="top"><span>' + esc(r[ci['dien giai']] || '') + '</span>' + amt + '</div>' +
+        '<div class="d">' + esc(fmt(r[ci['ngay']], 'Ngày')) + ' · ' + esc(r[ci['nguon quy']] || '') + (empty(r[ci['khoan muc chi phi']]) ? '' : ' · ' + esc(r[ci['khoan muc chi phi']])) +
+        (empty(r[ci['ghi chu']]) ? '' : '<br>' + esc(r[ci['ghi chu']])) + '</div></div>';
+    });
+    h += '<div class="tot"><span>Tổng thu</span><span class="amt in">' + money(thu) + '</span></div><div class="tot"><span>Tổng chi</span><span class="amt out">' + money(chi) + '</span></div>';
+    return h;
+  }
+
+  function renderCar(i) {
+    var c = CARS[i]; if (!c) return;
+    var T = DATA.T, h = '<button class="back" id="backBtn" type="button">‹ Danh sách</button><div class="card"><div class="hero"><h2>' + esc(c.name || '(chưa có tên)') +
+      '</h2><div class="sub"><span class="plate">' + esc(c.main) + '</span>' + (c.plates.length > 1 ? ' · biển khác: ' + esc(c.plates.filter(function (p) { return p !== c.main; }).join(', ')) : '') + '</div>';
+    var tags = '';
+    var st = val(c, 'xe', 'Trạng thái kho xe'), hs = val(c, 'xe', 'Trạng thái hồ sơ');
+    if (st) tags += statusTag(st); if (hs) tags += statusTag('Hồ sơ: ' + hs);
+    if (c.recs.ck) { var ckt = T.ck; ckt.head.forEach(function (hd, j) { if (/^checkl?ist ho so (mua|ban)$/.test(norm(hd)) && !empty(c.recs.ck[0].row[j])) tags += statusTag((/mua$/.test(norm(hd)) ? 'HS mua: ' : 'HS bán: ') + c.recs.ck[0].row[j]); }); }
+    if (tags) h += '<div class="tags">' + tags + '</div>';
+    h += '</div>';
+    if (c.recs.xe) {
+      var k = [['Giá mua', 'Giá mua'], ['Giá chốt bán', 'Giá bán'], ['LN sau lương', 'LN sau lương'], ['Công nợ', 'Công nợ']];
+      h += '<div class="kpis">' + k.map(function (x) {
+        var v = val(c, 'xe', x[0]);
+        return '<div class="kpi"><div class="l">' + x[1] + '</div><div class="v' + (typeof v === 'number' && v < 0 ? ' neg' : '') + '">' + money(v) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    h += '</div><div class="card">';
+    var secs = [];
+    if (c.recs.xe) secs.push(['Theo dõi xe', rowsHtml(T.xe, c.recs.xe[0].row), '', true]);
+    if (c.recs.ck) secs.push(['Checklist hồ sơ', checklistHtml(T.ck, c.recs.ck[0].row), '']);
+    if (c.recs.sq) secs.push(['Sổ quỹ', soQuyHtml(c), c.recs.sq.length + ' dòng']);
+    ['vetc', 'bh', 'hsm', 'hsb'].forEach(function (k) {
+      var recs = c.recs[k]; if (!recs) return;
+      var body = recs.map(function (r) { return recs.length > 1 ? '<div class="sub-card">' + rowsHtml(T[k], r.row) + '</div>' : rowsHtml(T[k], r.row); }).join('');
+      secs.push([T[k].title, body, recs.length > 1 ? recs.length + ' dòng' : '']);
+    });
+    secs.forEach(function (s) { h += '<details' + (s[3] ? ' open' : '') + '><summary>' + esc(s[0]) + (s[2] ? '<span class="c">' + esc(s[2]) + '</span>' : '') + '</summary><div class="sec">' + s[1] + '</div></details>'; });
+    var missing = ['Theo dõi xe', 'Checklist hồ sơ', 'Sổ quỹ', 'VETC', 'Bảo hiểm', 'Hồ sơ thuế'].filter(function (n, j) {
+      var keys = [['xe'], ['ck'], ['sq'], ['vetc'], ['bh'], ['hsm', 'hsb']][j]; return !keys.some(function (k) { return c.recs[k]; });
+    });
+    h += '</div>';
+    if (missing.length) h += '<div class="meta" style="margin-top:8px">Không có dòng nào trong: ' + esc(missing.join(', ')) + '.</div>';
+    $('main').innerHTML = h;
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- điều khiển ----------
+  var lastList = [];
+  function doSearch(enter) {
+    var q = $('q').value.trim();
+    lastList = search(q);
+    if (enter && lastList.length === 1) { history.pushState({ car: CARS.indexOf(lastList[0]) }, ''); renderCar(CARS.indexOf(lastList[0])); return; }
+    renderList(lastList, q);
+  }
+  $('searchForm').addEventListener('submit', function (e) { e.preventDefault(); $('q').blur(); doSearch(true); });
+  $('q').addEventListener('input', function () { doSearch(false); });
+  $('main').addEventListener('click', function (e) {
+    var it = e.target.closest('.item');
+    if (it) { var i = +it.getAttribute('data-i'); history.pushState({ car: i }, ''); renderCar(i); return; }
+    if (e.target.id === 'backBtn') history.back();
+  });
+  window.addEventListener('popstate', function (e) {
+    if (e.state && e.state.car != null) renderCar(e.state.car); else doSearch(false);
+  });
+
+  async function open(pw, quiet) {
+    var env = await fetchEnv();
+    var raw = await decrypt(env, pw);
+    DATA = build(raw); CARS = DATA.cars; pwMem = pw;
+    $('meta').textContent = 'Dữ liệu cập nhật lúc ' + raw.t + ' · ' + CARS.length + ' xe';
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    if (history.state && history.state.car != null && CARS[history.state.car]) renderCar(history.state.car); else doSearch(false);
+  }
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var pw = $('pw').value; $('loginErr').textContent = ''; $('loginBtn').disabled = true; $('loginBtn').textContent = 'Đang mở…';
+    try {
+      await open(pw);
+      if ($('remember').checked) store(false, pw);
+      $('pw').value = '';
+    } catch (err) {
+      $('loginErr').textContent = err.badPw ? 'Sai mật khẩu.' : (err.message || 'Không mở được dữ liệu.');
+    }
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'Mở';
+  });
+  $('logoutBtn').addEventListener('click', function () {
+    store(false, null); DATA = null; CARS = []; pwMem = null; $('main').innerHTML = ''; $('q').value = '';
+    history.replaceState(null, ''); $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  });
+  $('reloadBtn').addEventListener('click', async function () {
+    var b = this; b.disabled = true; b.textContent = 'Đang tải…';
+    try { await open(pwMem); } catch (err) { alertMsg(err.badPw ? 'Mật khẩu đã đổi, hãy đăng nhập lại.' : err.message); if (err.badPw) $('logoutBtn').click(); }
+    b.disabled = false; b.textContent = 'Tải lại';
+  });
+  function alertMsg(m) { $('meta').textContent = m; }
+
+  if (!window.crypto || !crypto.subtle) { $('loginErr').textContent = 'Trình duyệt không hỗ trợ giải mã. Hãy mở bằng địa chỉ https.'; }
+  var saved = store(true);
+  if (saved) { open(saved).catch(function (err) { if (err.badPw) store(false, null); $('loginErr').textContent = err.badPw ? 'Mật khẩu đã đổi, hãy nhập lại.' : (err.message || ''); }); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
